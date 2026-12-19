@@ -49,6 +49,14 @@
 - **连接测试** — 一键验证API连通性，支持测试特定模型
 - **数据库存储** — 设置保存在数据库，Vercel部署兼容
 
+### ⭐ GrooRoute（推荐体验）
+[GrooRoute](https://grooroute.com/) 是 OpenAI 兼容的模型聚合供应商，文本、图片等模型一个 API Key 即可接入。工作台已内置 GrooRoute 预设（Protocol 与 Base URL 预置），无需手动配置接口地址：
+
+1. **[注册 GrooRoute 获取 API Key](https://grooroute.com/sign-up?aff=2OTo)**
+2. 打开工作台「设置 → Providers → GrooRoute」，把 API Key 填入保存
+3. 点击「拉取模型」实时获取最新可用模型，勾选要启用的模型
+4. 在「Models」里按用途（文本/图片/视频/配音）选择模型，即可开始体验创作工作台
+
 ## 🛠️ 技术栈
 
 | 类别 | 技术 |
@@ -197,14 +205,6 @@ src/
 ```
 
 ## 🤖 支持的 AI 供应商
-
-### ⭐ GrooRoute（推荐体验）
-[GrooRoute](https://grooroute.com/) 是 OpenAI 兼容的模型聚合供应商，文本、图片等模型一个 API Key 即可接入。工作台已内置 GrooRoute 预设（Protocol 与 Base URL 预置），无需手动配置接口地址：
-
-1. **[注册 GrooRoute 获取 API Key](https://grooroute.com/sign-up?aff=2OTo)**
-2. 打开工作台「设置 → Providers → GrooRoute」，把 API Key 填入保存
-3. 点击「拉取模型」实时获取最新可用模型，勾选要启用的模型
-4. 在「Models」里按用途（文本/图片/视频/配音）选择模型，即可开始体验创作工作台
 
 ### LLM 语言模型
 
