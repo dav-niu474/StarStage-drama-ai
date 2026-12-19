@@ -13,6 +13,7 @@ import { AgentType, ALL_AGENT_TYPES, AGENT_NAMES } from '@/lib/agents/types'
 import { executeAgent, AgentProgressEvent } from '@/lib/agents/factory'
 import { getGenerationProvider } from '@/lib/ai-config'
 import { recordGenerationCost, calcLlmCredits } from '@/lib/cost-tracker'
+import { ensureDramaBibles, bibleCompletionNotice } from '@/lib/bible-generation'
 
 // ============================================================
 // Validate agent type
@@ -118,6 +119,22 @@ export async function POST(
           { modelOverride: effectiveModel, userId: auth.userId }
         )
 
+        // 圣经随提取一起生成：extractor 漏填/未达质量门的资产在同一次
+        // 用户发起的提取内自动补全；失败不阻断提取，报告进 completed 事件。
+        let bibleCompletion
+        if (agentType === 'extractor') {
+          sendEvent({
+            type: 'progress',
+            message: '正在补全角色/场景/道具圣经…',
+            timestamp: Date.now(),
+            agentType,
+            agentName: AGENT_NAMES[agentType],
+          } as AgentProgressEvent)
+          bibleCompletion = await ensureDramaBibles(dramaId, { userId: auth.userId })
+          const notice = bibleCompletionNotice(bibleCompletion)
+          if (notice) result.text = `${result.text ?? ''}\n\n${notice}`.trim()
+        }
+
         // Send final completed event with full results
         sendEvent({
           type: 'completed',
@@ -131,6 +148,7 @@ export async function POST(
           toolCalls: result.toolCalls,
           steps: result.steps,
           duration: Date.now() - startTime,
+          ...(bibleCompletion ? { bibleCompletion } : {}),
         } as AgentProgressEvent & { toolCalls: unknown[]; steps: number; duration: number })
 
         // Record LLM cost (non-blocking)

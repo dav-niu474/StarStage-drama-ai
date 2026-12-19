@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from '@/lib/api'
 import { useToast } from '@/hooks/use-toast'
 import type { ExtractPanelProps } from '../types'
+import { bibleCompletionSummary } from '@/lib/asset-bible'
 
 export function useExtractPanelActions({ episode, onRefresh, onUpdateCharacter, onUpdateScene }: Pick<ExtractPanelProps, 'episode' | 'onRefresh' | 'onUpdateCharacter' | 'onUpdateScene'>) {
   const { toast } = useToast()
@@ -17,7 +18,8 @@ export function useExtractPanelActions({ episode, onRefresh, onUpdateCharacter, 
       const result = await api.ai.extractAssets(episode.id)
       toast({
         title: 'AI 资产提取完成',
-        description: `共提取 ${result.extracted} 项，新增角色 ${result.created.characters}、场景 ${result.created.scenes}、道具 ${result.created.props}`,
+        description: `共提取 ${result.extracted} 项，新增角色 ${result.created.characters}、场景 ${result.created.scenes}、道具 ${result.created.props}${bibleCompletionSummary(result.bibleCompletion) ? `。${bibleCompletionSummary(result.bibleCompletion)}` : ''}`,
+        ...(result.bibleCompletion?.failed ? { variant: 'destructive' as const } : {}),
       })
       // Trigger parent refresh
       if (onRefresh) await onRefresh()
