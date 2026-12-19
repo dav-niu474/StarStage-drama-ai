@@ -9,6 +9,7 @@ import { Progress } from '@/components/ui/progress'
 import { Textarea } from '@/components/ui/textarea'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { BibleSyncHint } from '@/components/episode/bible-card-ui'
 import { SortKey } from './types'
 import { Loader2, Download, RotateCcw, Palette, Check, Sparkles, ImageIcon, Play, Filter, FolderOpen, Zap, X, Search, LayoutGrid, List, Plus, Users, RefreshCw, ChevronLeft, ChevronRight, Pencil } from 'lucide-react'
 
@@ -193,10 +194,16 @@ export function WorkbenchDialogs({ workbench }: { workbench: AssetWorkbenchModel
               <div className="text-xs font-medium text-muted-foreground mb-1">描述</div>
               <Textarea
                 className="text-xs min-h-[60px]"
-                placeholder="外观描述..."
+                placeholder="描述（填写后同步生成圣经）..."
                 value={addDescription}
                 onChange={(e) => setAddDescription(e.target.value)}
               />
+              <div className="mt-1.5">
+                <BibleSyncHint
+                  kindLabel={addType === 'character' ? '角色' : addType === 'scene' ? '场景' : '道具'}
+                  hasDescription={addDescription.trim().length > 0}
+                />
+              </div>
             </div>
           </div>
           <DialogFooter>

@@ -7,6 +7,12 @@
 
 import { db } from '@/lib/db'
 import { executeAgent } from '@/lib/agents/factory'
+import {
+  ensureDramaBibles,
+  emptyBibleCompletionReport,
+  bibleCompletionNotice,
+  type BibleCompletionReport,
+} from '@/lib/bible-generation'
 
 // ============================================================
 // Types
@@ -22,6 +28,8 @@ export interface ExtractionResult {
   characters: number
   scenes: number
   props: number
+  /** 圣经自动补全报告：失败原文/数量，不阻断提取 */
+  bibleCompletion: BibleCompletionReport
 }
 
 // ============================================================
@@ -126,7 +134,7 @@ export async function extractAssetsFromScripts(
       total: 0,
       message: '没有找到含有剧本内容的集数',
     })
-    return { characters: 0, scenes: 0, props: 0 }
+    return { characters: 0, scenes: 0, props: 0, bibleCompletion: emptyBibleCompletionReport() }
   }
 
   // 3. Count assets before extraction
@@ -193,6 +201,11 @@ ${episode.scriptContent!.slice(0, 30000)}${episode.scriptContent!.length > 30000
     const newScenes = Math.max(0, scenesAfter - scenesBefore)
     const newProps = Math.max(0, propsAfter - propsBefore)
 
+    // 6b. 圣经随提取一起生成：extractor 漏填/未达质量门的（本剧全部
+    // 资产）在同一次用户发起的提取内自动补全；失败不阻断提取，
+    // 失败原文/数量进结果报告。进页面不跑（只在此提取流程内）。
+    const bibleCompletion = await ensureDramaBibles(dramaId, { userId })
+
     // 7. Update drama asset status
     const hadErrors = newChars === 0 && newScenes === 0 && newProps === 0 && episodesWithScripts.length > 0
     await db.drama.update({
@@ -202,16 +215,18 @@ ${episode.scriptContent!.slice(0, 30000)}${episode.scriptContent!.length > 30000
       },
     })
 
+    const bibleNotice = bibleCompletionNotice(bibleCompletion)
     onProgress?.({
       current: totalChunks,
       total: totalChunks,
-      message: `提取完成：新增 ${newChars} 个角色、${newScenes} 个场景、${newProps} 个道具`,
+      message: `提取完成：新增 ${newChars} 个角色、${newScenes} 个场景、${newProps} 个道具${bibleNotice ? `；${bibleNotice}` : ''}`,
     })
 
     return {
       characters: newChars,
       scenes: newScenes,
       props: newProps,
+      bibleCompletion,
     }
   } catch (error) {
     // On error, mark as partial

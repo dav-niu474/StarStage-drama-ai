@@ -60,6 +60,7 @@ export async function POST(
       characters: result.characters,
       scenes: result.scenes,
       props: result.props,
+      bibleCompletion: result.bibleCompletion,
       dramaId,
     })
   } catch (error) {
