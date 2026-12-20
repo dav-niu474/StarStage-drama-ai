@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useAppStore, type Character, type DramaDetail } from '@/lib/store'
 import { api, type ArtStyleInfo } from '@/lib/api'
+import { bibleCompletionSummary } from '@/lib/asset-bible'
 import { useToast } from '@/hooks/use-toast'
 import type { AssetType, BatchProgress, SortKey, TypeFilter, UnifiedAsset, ViewMode } from './types'
 
@@ -108,7 +109,7 @@ export function useAssetWorkbench() {
     setExtracting(true)
     try {
       const result = await api.dramas.extractAssets(selectedDramaId)
-      toast({ title: '素材提取完成', description: `角色 ${result.characters} / 场景 ${result.scenes} / 道具 ${result.props}` })
+      toast({ title: '素材提取完成', description: `角色 ${result.characters} / 场景 ${result.scenes} / 道具 ${result.props}${bibleCompletionSummary((result as any).bibleCompletion) ? `。${bibleCompletionSummary((result as any).bibleCompletion)}` : ''}`, ...(result as any).bibleCompletion?.failed ? { variant: 'destructive' as const } : {} })
       await loadDrama(); await loadExtractStatus()
     } catch (err: any) { toast({ title: '提取失败', description: err.message, variant: 'destructive' }) } finally { setExtracting(false) }
   }
@@ -118,7 +119,7 @@ export function useAssetWorkbench() {
     setExtracting(true)
     try {
       const result = await api.dramas.extractAssets(selectedDramaId)
-      toast({ title: '重新提取完成', description: `角色 ${result.characters} / 场景 ${result.scenes} / 道具 ${result.props}` })
+      toast({ title: '重新提取完成', description: `角色 ${result.characters} / 场景 ${result.scenes} / 道具 ${result.props}${bibleCompletionSummary((result as any).bibleCompletion) ? `。${bibleCompletionSummary((result as any).bibleCompletion)}` : ''}`, ...(result as any).bibleCompletion?.failed ? { variant: 'destructive' as const } : {} })
       await loadDrama(); await loadExtractStatus()
     } catch (err: any) { toast({ title: '重新提取失败', description: err.message, variant: 'destructive' }) } finally { setExtracting(false) }
   }

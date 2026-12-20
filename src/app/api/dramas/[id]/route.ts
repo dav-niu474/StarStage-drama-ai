@@ -72,8 +72,8 @@ export async function GET(
           select: {
             id: true, dramaId: true, name: true, role: true, gender: true,
             age: true, appearance: true, personality: true, voiceStyle: true,
-            voiceId: true, imagePrompt: true, imageUrl: true, frontImageUrl: true, sideImageUrl: true, backImageUrl: true, assetId: true,
-            styleLock: true, lockedReferenceImage: true, visualFingerprint: true,
+            voiceId: true, imagePrompt: true, imageUrl: true, sheetImageUrl: true, frontImageUrl: true, sideImageUrl: true, backImageUrl: true, assetId: true,
+             styleLock: true, lockedReferenceImage: true, visualFingerprint: true, bible: true, bibleVersion: true,
             episodeIds: true, createdAt: true, updatedAt: true,
           },
         },
@@ -82,7 +82,7 @@ export async function GET(
           select: {
             id: true, dramaId: true, location: true, timeOfDay: true,
             description: true, prompt: true, imageUrl: true, assetId: true,
-            styleLock: true, lockedReferenceImage: true, episodeIds: true,
+            styleLock: true, lockedReferenceImage: true, bible: true, bibleVersion: true, episodeIds: true,
             createdAt: true, updatedAt: true,
           },
         },
@@ -90,7 +90,7 @@ export async function GET(
           orderBy: { createdAt: 'asc' },
           select: {
             id: true, dramaId: true, name: true, category: true,
-            description: true, imagePrompt: true, imageUrl: true, assetId: true,
+            description: true, imagePrompt: true, imageUrl: true, assetId: true, bible: true, bibleVersion: true,
             createdAt: true, updatedAt: true,
           },
         },

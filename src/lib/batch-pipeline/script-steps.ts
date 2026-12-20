@@ -1,6 +1,7 @@
 import { db } from '@/lib/db'
 import { executeAgent } from '@/lib/agents/factory'
 import { generateEpisodeScript } from '@/lib/script-generation'
+import { ensureDramaBibles, bibleCompletionNotice } from '@/lib/bible-generation'
 
 export async function executeRawContent(
   episode: { id: string; rawContent: string | null; globalAssetsImported: boolean; sourceChapterIds: string | null },
@@ -151,6 +152,12 @@ export async function executeExtract(
     console.error(`[BatchPipeline] Extract failed:`, err)
     throw err
   }
+
+  // 圣经随提取一起生成：漏填/未达质量门的资产在同一次提取内自动
+  // 补全；失败不阻断流水线，原文记日志（ensure 本身不抛错）。
+  const bibleCompletion = await ensureDramaBibles(dramaId)
+  const notice = bibleCompletionNotice(bibleCompletion)
+  if (notice) console.log(`[BatchPipeline] Bible completion: ${notice}`)
 }
 
 export async function executeVoiceAssign(

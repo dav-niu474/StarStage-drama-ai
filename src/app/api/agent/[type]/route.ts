@@ -18,6 +18,7 @@ import { executeAgent } from '@/lib/agents/factory'
 import { loadAgentSkill } from '@/lib/agents/skills'
 import { getGenerationProvider } from '@/lib/ai-config'
 import { recordGenerationCost, calcLlmCredits } from '@/lib/cost-tracker'
+import { ensureDramaBibles, bibleCompletionNotice } from '@/lib/bible-generation'
 
 // ============================================================
 // Validate agent type
@@ -283,6 +284,15 @@ export async function POST(
   try {
     const result = await executeAgent(agentType, episodeId, dramaId, message, undefined, { modelOverride: effectiveModel, userId: auth.userId })
 
+    // 圣经随提取一起生成：extractor 漏填/未达质量门的资产在同一次
+    // 用户发起的提取内自动补全；失败不阻断提取，报告进结果。
+    let bibleCompletion
+    if (agentType === 'extractor') {
+      bibleCompletion = await ensureDramaBibles(dramaId, { userId: auth.userId })
+      const notice = bibleCompletionNotice(bibleCompletion)
+      if (notice) result.text = `${result.text ?? ''}\n\n${notice}`.trim()
+    }
+
     // Record LLM cost (non-blocking)
     try {
       const llmProvider = await getGenerationProvider('llm', auth.userId)
@@ -306,6 +316,7 @@ export async function POST(
       agentType,
       name: AGENT_NAMES[agentType],
       ...result,
+      ...(bibleCompletion ? { bibleCompletion } : {}),
     })
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : String(error)
