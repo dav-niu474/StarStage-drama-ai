@@ -277,7 +277,7 @@ export function EpisodeWorkspaceMainTabContent(workspaceProps: EpisodeWorkspaceM
     // ── 画布（StarStage 2.0 三栏工作台，只读渲染已有数据，不自动运行） ──
     if (mainTab === 'studio') {
       return (
-        <div className="flex-1 min-h-0 overflow-hidden">
+        <div className="flex-1 min-h-0 h-full overflow-hidden">
           <StudioWorkbench
             dramaTitle={currentDrama?.title}
             episode={episode ?? undefined}

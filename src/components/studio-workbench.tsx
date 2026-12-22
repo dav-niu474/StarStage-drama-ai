@@ -285,8 +285,8 @@ export function StudioWorkbench({ dramaTitle, episode, characters, scenes, story
   }
 
   return (
-    <section aria-label="星幕剧场画布工作台" className="w-full min-w-0 overflow-hidden border border-zinc-800 bg-[#101114] text-zinc-200">
-      <div className="grid" style={{ height: 'min(880px, calc(100dvh - 32px))', minHeight: 480, gridTemplateColumns: 'minmax(148px, 0.72fr) minmax(0, 2fr) minmax(208px, 0.88fr)', gridTemplateRows: '44px minmax(0, 1fr) 148px' }}>
+    <section aria-label="星幕剧场画布工作台" className="h-full w-full min-w-0 overflow-hidden border border-zinc-800 bg-[#101114] text-zinc-200">
+      <div className="grid h-full" style={{ gridTemplateColumns: 'minmax(148px, 0.72fr) minmax(0, 2fr) minmax(208px, 0.88fr)', gridTemplateRows: '44px minmax(0, 1fr) auto' }}>
         <header className="col-span-3 flex min-w-0 items-center gap-3 border-b border-zinc-800 px-4">
           <Clapperboard className="size-5 shrink-0 text-sky-400" aria-hidden="true" />
           <div className="min-w-0 flex-1">
@@ -405,7 +405,7 @@ export function StudioWorkbench({ dramaTitle, episode, characters, scenes, story
                 </div>
               </div>
             </div>
-          ) : <div className="flex flex-1 items-center justify-center text-xs text-zinc-600">暂无分镜，时间线为空</div>}
+          ) : <div className="flex items-center justify-center py-8 text-xs text-zinc-600">暂无分镜，时间线为空</div>}
           <div className="flex h-5 shrink-0 items-center gap-4 border-t border-zinc-800 px-4 text-[9px] text-zinc-600"><span>片段宽度按时长比例显示</span><span>配音：音频已就绪 · 字幕：已有台词文本</span><span className="ml-auto">只读预览</span></div>
         </footer>
       </div>
