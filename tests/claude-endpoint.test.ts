@@ -17,12 +17,12 @@ describe('resolveClaudeEndpoint', () => {
       provider: 'anthropic',
       apiKey: 'sk-anthropic-test',
       baseUrl: 'https://api.anthropic.com/',
-      model: 'claude-sonnet-4-5',
+      model: 'claude-sonnet-5-5',
     })).toEqual({
       ok: true,
       apiKey: 'sk-anthropic-test',
       baseUrl: 'https://api.anthropic.com',
-      model: 'claude-sonnet-4-5',
+      model: 'claude-sonnet-5-5',
     })
   })
 
@@ -31,12 +31,12 @@ describe('resolveClaudeEndpoint', () => {
       provider: 'custom',
       apiKey: 'gateway-test-key',
       baseUrl: 'https://gateway.example.com/v1/',
-      model: 'claude-opus-4-5',
+      model: 'claude-opus-5-5',
     })).toMatchObject({
       ok: true,
       apiKey: 'gateway-test-key',
       baseUrl: 'https://gateway.example.com/v1',
-      model: 'claude-opus-4-5',
+      model: 'claude-opus-5-5',
     })
   })
 
