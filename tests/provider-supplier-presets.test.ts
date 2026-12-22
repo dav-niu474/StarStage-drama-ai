@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SUPPLIER_PRESETS } from '../src/lib/provider-presets'
+import { PROVIDER_PRESETS, SUPPLIER_PRESETS } from '../src/lib/provider-presets'
 
 describe('supplier presets', () => {
   it('defines GrooRoute as OpenAI compatible with the requested endpoint', () => {
@@ -26,5 +26,15 @@ describe('provider sign-up entry', () => {
     expect(readme).toContain('https://grooroute.com/sign-up?aff=2OTo')
     // No fabricated sign-up links for other presets
     expect(SUPPLIER_PRESETS.filter(item => item.signupUrl).map(item => item.provider)).toEqual(['grooroute'])
+  })
+})
+
+describe('anthropic preset models', () => {
+  it('does not offer retired Claude 4.5 models', () => {
+    const anthropic = PROVIDER_PRESETS.llm.find(item => item.provider === 'anthropic')
+    expect(anthropic?.defaultModel).toBe('claude-sonnet-5-5')
+    const ids = anthropic?.availableModels?.map(item => item.id) ?? []
+    expect(ids).not.toContain('claude-sonnet-4-5')
+    expect(ids).not.toContain('claude-opus-4-5')
   })
 })

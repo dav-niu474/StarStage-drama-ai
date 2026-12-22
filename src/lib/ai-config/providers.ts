@@ -31,6 +31,12 @@ export interface ProviderConfig {
 const EOL_MODEL_REPLACEMENTS: Record<string, string> = {
   'z-ai/glm-5.1': 'meta/llama-3.3-70b-instruct',
   'deepseek-ai/deepseek-v4-pro': 'meta/llama-3.3-70b-instruct',
+  // Anthropic retired Claude Sonnet 4.5 on 2026-11-30 (incl. undated ID);
+  // Claude Opus 4.5 retires 2027-01-22. Stored rows move to the 5.5 replacements.
+  'claude-sonnet-4-5': 'claude-sonnet-5-5',
+  'claude-sonnet-4-5-20250929': 'claude-sonnet-5-5',
+  'claude-opus-4-5': 'claude-opus-5-5',
+  'claude-opus-4-5-20251101': 'claude-opus-5-5',
 }
 
 function resolveModel(provider: string, storedModel: string, preset?: { defaultModel?: string }): string {
