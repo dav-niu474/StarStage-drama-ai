@@ -2,7 +2,9 @@
 
 **AI驱动的短剧创作平台** — 从剧本到成片，一站式AI短剧制作工作台。
 
-[![Deploy on Vercel](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel)](https://starstage-drama-ai.vercel.app)
+🌐 **在线体验**：https://starstage.is-an.ai/
+
+[![Deploy on Vercel](https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel)](https://starstage.is-an.ai/)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
