@@ -453,3 +453,7 @@ MIT
 - [shadcn/ui](https://ui.shadcn.com/) — UI 组件库
 - [Vercel](https://vercel.com/) — 部署平台
 - [Prisma](https://www.prisma.io/) — 数据库 ORM
+
+## ⭐ Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=dav-niu474/StarStage-drama-ai&type=Date)](https://star-history.com/#dav-niu474/StarStage-drama-ai&Date)
