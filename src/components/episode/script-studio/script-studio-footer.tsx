@@ -40,7 +40,7 @@ export function ScriptStudioFooter({
           {answer !== null && (
             <div className="absolute bottom-full left-0 z-10 mb-2 max-h-64 w-[420px] max-w-[calc(100vw-3rem)] overflow-y-auto whitespace-pre-wrap rounded-xl border border-neutral-800 bg-neutral-900 p-4 text-xs leading-5 text-neutral-300 shadow-xl [scrollbar-width:thin]">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-lime-300/90">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-amber-400/90">
                   AI 助手
                 </span>
                 <div className="flex items-center gap-1">
@@ -50,7 +50,7 @@ export function ScriptStudioFooter({
                     aria-label="复制回答"
                     className="flex size-6 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-800 hover:text-neutral-200"
                   >
-                    {copied ? <Check className="size-3.5 text-lime-300" /> : <Copy className="size-3.5" />}
+                    {copied ? <Check className="size-3.5 text-amber-400" /> : <Copy className="size-3.5" />}
                   </button>
                   <button
                     type="button"
@@ -77,14 +77,14 @@ export function ScriptStudioFooter({
             }}
             placeholder="问问当前剧本、角色或分镜..."
             aria-label="向 AI 助手提问"
-            className="h-9 w-full rounded-full border border-neutral-800 bg-neutral-900/70 px-4 pr-10 text-sm text-neutral-200 outline-none transition-colors placeholder:text-neutral-600 focus:border-lime-300/50"
+            className="h-9 w-full rounded-full border border-neutral-800 bg-neutral-900/70 px-4 pr-10 text-sm text-neutral-200 outline-none transition-colors placeholder:text-neutral-600 focus:border-amber-400/50"
           />
           <button
             type="button"
             onClick={() => void handleAsk()}
             disabled={!question.trim() || chatting || !episode}
             aria-label="发送"
-            className="absolute right-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-lime-300 text-neutral-950 transition-colors hover:bg-lime-200 disabled:cursor-not-allowed disabled:opacity-40"
+            className="absolute right-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-amber-400 text-neutral-950 transition-colors hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {chatting ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
           </button>

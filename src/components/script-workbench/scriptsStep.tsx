@@ -1,208 +1,228 @@
 'use client'
 
+/**
+ * 剧本工坊 · ReelFlow 式呈现（2026-12-29 移植）
+ * 左：源文本预览；右：分集 Accordion → 场景卡片。
+ * 数据与生成通道沿用星幕现有 workbench，不自动跑 Agent。
+ */
 import { useScriptWorkbench } from '@/components/script-workbench/use-script-workbench'
 import { EmptyState, StatusDot } from '@/components/script-workbench/shared'
+import { parseScenes } from '@/components/episode/script-studio/script-parser'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
-import { Textarea } from '@/components/ui/textarea'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select'
-import { BookOpen, FileText, Loader2, Check, CheckCircle2, ChevronLeft, ChevronRight, ChevronDown, Clapperboard, Sparkles, Brain, Play, RotateCcw, FileUp, Settings, RefreshCw, Zap, Eye, Globe, X, Trash2 } from 'lucide-react'
+import { FileText, Loader2, CheckCircle2, ChevronRight, Clapperboard, Sparkles, RotateCcw, RefreshCw, MapPin, Moon, Sun } from 'lucide-react'
 
 type Workbench = ReturnType<typeof useScriptWorkbench>
 
 export function ScriptsStep({ workbench }: { workbench: Workbench }) {
-  const { novel, setNovel, chapters, setChapters, parsedContent, setParsedContent, episodes, setEpisodes, dataReady, setDataReady, leftOpen, setLeftOpen, selectedChapterIdx, setSelectedChapterIdx, activeTab, setActiveTab, generatingSkeleton, setGeneratingSkeleton, generatingStrategy, setGeneratingStrategy, generatingScripts, setGeneratingScripts, generationProgress, setGenerationProgress, episodeCount, setEpisodeCount, episodeRangeStart, setEpisodeRangeStart, episodeRangeEnd, setEpisodeRangeEnd, targetDuration, setTargetDuration, genreStyle, setGenreStyle, targetPlatform, setTargetPlatform, extractingEvents, setExtractingEvents, eventsData, setEventsData, uploading, setUploading, parsing, setParsing, parseProgress, setParseProgress, reparsing, setReparsing, inputMode, setInputMode, pastedText, setPastedText, pastedTitle, setPastedTitle, submittingPaste, setSubmittingPaste, skeletonEdit, setSkeletonEdit, strategyEdit, setStrategyEdit, editingSkeleton, setEditingSkeleton, editingStrategy, setEditingStrategy, expandedEpisode, setExpandedEpisode, episodeScripts, setEpisodeScripts, chapterSearch, setChapterSearch, deletingNovel, setDeletingNovel, regeneratingEp, setRegeneratingEp, savingSkeleton, setSavingSkeleton, savingStrategy, setSavingStrategy, selectedDramaId, navigateToProject, navigateToEpisode, currentDrama, toastRef, fileInputRef, mountedRef, selectedDramaIdRef, novelIdRef, isGenerating, selectedChapter, completedEpisodes, totalEpisodes, progressPercent, GENERIC_TITLE_PATTERNS, cleanChapterTitle, displayChapters, filteredChapters, getEpisodeDisplayTitle, loadNovelData, loadScriptStatus, loadedDramaIdRef, handleFileUpload, handleFileSelect, handlePasteSubmit, handleReparse, handleExtractEvents, handleGenerateSkeleton, handleGenerateStrategy, handleGenerateScripts, handleGenerateAll, handleViewEpisodeScript, handleChapterClick, handlePrevStep, canAdvance, handleNextStep, stepPrimaryAction, handleSaveSkeleton, handleSaveStrategy, handleRegenerateEpisode, handleDeleteNovel, toast } = workbench
+  const w = workbench
+  if (w.activeTab !== 'scripts') return null
+
+  const sourceText = w.chapters.map((c) => `${c.title}\n${c.content}`).join('\n\n')
+  const totalScenes = w.episodes.reduce(
+    (acc, ep) => acc + (w.episodeScripts[ep.id] ? parseScenes(w.episodeScripts[ep.id]).length : 0),
+    0,
+  )
+
   return (
-    <>
-          {/* ── Tab: 剧本输出 ── */}
-          {activeTab === 'scripts' && (
-            <div className="space-y-4">
-              {!dataReady ? (
-                <div className="flex flex-col items-center justify-center py-16">
-                  <Loader2 className="size-8 animate-spin text-amber-500 mb-3" />
-                  <p className="text-sm text-muted-foreground">正在加载数据...</p>
-                </div>
-              ) : episodes.length > 0 ? (
-                <div className="space-y-3">
-                  {/* Action bar: episode range + refresh */}
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span>共 {episodes.length} 集</span>
-                      <span className="text-muted-foreground/40">·</span>
-                      <span className="flex items-center gap-1">
-                        <span className="size-1.5 rounded-full bg-emerald-500" />
-                        已完成 {completedEpisodes}
-                      </span>
-                      <span className="text-muted-foreground/40">·</span>
-                      <span>{progressPercent}%</span>
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] text-muted-foreground">集范围</span>
-                        <Input type="number" min={1} value={episodeRangeStart} onChange={(e) => setEpisodeRangeStart(parseInt(e.target.value) || 1)} className="h-7 text-xs w-16" />
-                        <span className="text-[10px] text-muted-foreground">至</span>
-                        <Input type="number" min={1} value={episodeRangeEnd} onChange={(e) => setEpisodeRangeEnd(parseInt(e.target.value) || 10)} className="h-7 text-xs w-16" />
-                      </div>
-                      <Select value={targetDuration} onValueChange={setTargetDuration}>
-                        <SelectTrigger className="h-7 w-28 text-xs">
-                          <SelectValue placeholder="单集时长" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="90s">90 秒（竖屏）</SelectItem>
-                          <SelectItem value="120s">2 分钟（标准）</SelectItem>
-                          <SelectItem value="180s">3 分钟（剧情）</SelectItem>
-                          <SelectItem value="300s">5 分钟（长集）</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <Select value={genreStyle} onValueChange={setGenreStyle}>
-                        <SelectTrigger className="h-7 w-24 text-xs">
-                          <SelectValue placeholder="题材风格" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="都市">都市</SelectItem>
-                          <SelectItem value="古装">古装</SelectItem>
-                          <SelectItem value="悬疑">悬疑</SelectItem>
-                          <SelectItem value="科幻">科幻</SelectItem>
-                          <SelectItem value="甜宠">甜宠</SelectItem>
-                          <SelectItem value="复仇">复仇</SelectItem>
-                          <SelectItem value="励志">励志</SelectItem>
-                          <SelectItem value="校园">校园</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <Select value={targetPlatform} onValueChange={setTargetPlatform}>
-                        <SelectTrigger className="h-7 w-28 text-xs">
-                          <SelectValue placeholder="目标平台" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="douyin">抖音</SelectItem>
-                          <SelectItem value="kuaishou">快手</SelectItem>
-                          <SelectItem value="wechat">微信视频号</SelectItem>
-                          <SelectItem value="long">长视频平台</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <Button variant="outline" size="sm" className="h-7 text-xs gap-1" onClick={loadScriptStatus}>
-                        <RefreshCw className="size-3" />刷新状态
-                      </Button>
-                    </div>
+    <div className="space-y-5">
+      {/* ReelFlow ViewHeader: 标题 + 元信息 + AI 编剧主按钮 */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="truncate text-xl font-semibold">{w.currentDrama?.title || '剧本工坊'}</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {[w.currentDrama?.genre, w.currentDrama?.artStyle].filter(Boolean).join(' · ')}
+            {w.currentDrama?.genre || w.currentDrama?.artStyle ? ' · ' : ''}
+            共 {w.episodes.length} 集{totalScenes ? ` / ${totalScenes} 场` : ''} · 已完成 {w.completedEpisodes} 集（{w.progressPercent}%）
+          </p>
+        </div>
+        <Button
+          onClick={w.handleGenerateAll}
+          disabled={w.isGenerating || !w.novel}
+          className="min-h-[44px] bg-amber-400 font-medium text-stone-950 shadow-[0_0_24px_rgba(251,191,36,0.35)] hover:bg-amber-300"
+        >
+          {w.isGenerating ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+          AI 编剧{w.episodes.length ? '（重新生成）' : ''}
+        </Button>
+      </div>
+
+      {w.isGenerating && w.generationProgress > 0 && (
+        <div className="space-y-1.5">
+          <Progress value={w.generationProgress} className="h-2 [&>div]:bg-gradient-to-r [&>div]:from-amber-300 [&>div]:to-orange-400" />
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Loader2 className="size-3.5 animate-spin text-amber-500" /> 正在拆解剧情结构、提取角色关系、生成分场剧本… {w.generationProgress}%
+          </p>
+        </div>
+      )}
+
+      {!w.dataReady ? (
+        <div className="grid gap-4 lg:grid-cols-5">
+          <div className="h-[420px] animate-pulse rounded-xl bg-muted/60 lg:col-span-2" />
+          <div className="h-[420px] animate-pulse rounded-xl bg-muted/60 lg:col-span-3" />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
+          {/* 左：源文本 */}
+          <Card className="lg:col-span-2">
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center justify-between text-base">
+                <span className="flex items-center gap-2">
+                  <FileText className="size-4 text-amber-500" /> 源文本（小说）
+                </span>
+                <span className="text-xs font-normal text-muted-foreground">{sourceText.length} 字 · {w.chapters.length} 章</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ScrollArea className="h-[430px] pr-3">
+                {sourceText ? (
+                  <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">{sourceText}</p>
+                ) : (
+                  <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
+                    <FileText className="size-10 text-muted-foreground/40" />
+                    <p className="text-sm text-muted-foreground">尚未导入源文本</p>
+                    <Button variant="link" size="sm" className="text-amber-500" onClick={() => w.setActiveTab('source')}>
+                      回到源文本补充原文
+                    </Button>
                   </div>
-                  {isGenerating && generationProgress > 0 && (
-                    <Progress value={generationProgress} className="h-1.5" />
-                  )}
-                  {/* Completion banner — all episodes generated, ready to enter production pipeline */}
-                  {episodes.length > 0 && episodes.every((ep) => ep.scriptStatus === 'completed') && (
-                    <div className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="size-4 text-emerald-500" />
-                        <span className="text-sm font-medium">全部 {episodes.length} 集剧本已生成完毕，可以进入管线制作</span>
-                      </div>
-                      <Button
-                        size="sm"
-                        className="gap-1"
-                        onClick={() => navigateToEpisode(selectedDramaId!, episodes[0].id)}
-                      >
-                        进入第一集制作
-                        <ChevronRight className="size-3.5" />
-                      </Button>
-                    </div>
-                  )}
-                  {episodes.map((ep) => (
-                    <Card
-                      key={ep.id}
-                      className={`border-border/50 py-0 gap-0 ${ep.scriptStatus === 'completed' ? 'cursor-pointer hover:border-emerald-500/40 transition-colors' : ''}`}
-                      onClick={() => {
-                        if (ep.scriptStatus === 'completed' && selectedDramaId) {
-                          navigateToEpisode(selectedDramaId, ep.id)
-                        }
-                      }}
-                    >
-                      <CardHeader
-                        className="py-3 px-4 cursor-pointer hover:bg-muted/30 transition-colors"
-                        onClick={(e) => {
-                          // If script is completed, let the card-level onClick handle navigation
-                          // (don't stop propagation so the event bubbles up to the Card).
-                          // Otherwise, expand/collapse the inline preview.
-                          if (ep.scriptStatus !== 'completed') {
-                            e.stopPropagation()
-                            handleViewEpisodeScript(ep.id)
-                          }
-                        }}
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className="size-9 rounded-md bg-primary/10 flex items-center justify-center">
-                              <span className="text-xs font-bold text-primary">E{String(ep.episodeNumber).padStart(2, '0')}</span>
-                            </div>
-                            <div>
-                              <CardTitle className="text-sm font-medium">{getEpisodeDisplayTitle(ep)}</CardTitle>
-                              <div className="flex items-center gap-2 mt-0.5"><StatusDot status={ep.scriptStatus} /></div>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-7 text-xs gap-1"
-                              disabled={regeneratingEp === ep.id || isGenerating}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                handleRegenerateEpisode(ep.id)
-                              }}
-                              title="重新生成此集剧本"
-                            >
-                              {regeneratingEp === ep.id ? (
-                                <Loader2 className="size-3 animate-spin" />
-                              ) : (
-                                <RotateCcw className="size-3" />
-                              )}
-                              重新生成
-                            </Button>
-                            <Button
-                              variant="default"
-                              size="sm"
-                              className="h-7 text-xs gap-1"
-                              disabled={ep.scriptStatus !== 'completed'}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                if (selectedDramaId) navigateToEpisode(selectedDramaId, ep.id)
-                              }}
-                              title="进入此集的管线制作工作台"
-                            >
-                              <Clapperboard className="size-3" />
-                              进入制作
-                            </Button>
-                            <ChevronDown className={`size-4 text-muted-foreground transition-transform duration-200 ${expandedEpisode === ep.id ? 'rotate-180' : ''}`} />
-                          </div>
-                        </div>
-                      </CardHeader>
-                      {expandedEpisode === ep.id && (
-                        <CardContent className="pt-0 px-4 pb-4">
-                          <div className="rounded-lg bg-muted/30 border border-border/50 p-3">
-                            {episodeScripts[ep.id] ? (
-                              <pre className="whitespace-pre-wrap text-xs leading-relaxed max-h-80 overflow-y-auto font-sans">{episodeScripts[ep.id]}</pre>
-                            ) : (
-                              <div className="flex items-center justify-center py-4"><Loader2 className="size-4 animate-spin text-muted-foreground" /></div>
-                            )}
-                          </div>
-                        </CardContent>
-                      )}
-                    </Card>
+                )}
+              </ScrollArea>
+            </CardContent>
+          </Card>
+
+          {/* 右：分集场景 */}
+          <div className="space-y-3 lg:col-span-3">
+            {/* 生成参数（沿用星幕） */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] text-muted-foreground">集范围</span>
+                <Input type="number" min={1} value={w.episodeRangeStart} onChange={(e) => w.setEpisodeRangeStart(parseInt(e.target.value) || 1)} className="h-7 w-16 text-xs" />
+                <span className="text-[10px] text-muted-foreground">至</span>
+                <Input type="number" min={1} value={w.episodeRangeEnd} onChange={(e) => w.setEpisodeRangeEnd(parseInt(e.target.value) || 10)} className="h-7 w-16 text-xs" />
+              </div>
+              <Select value={w.targetDuration} onValueChange={w.setTargetDuration}>
+                <SelectTrigger className="h-7 w-28 text-xs"><SelectValue placeholder="单集时长" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="90s">90 秒（竖屏）</SelectItem>
+                  <SelectItem value="120s">2 分钟（标准）</SelectItem>
+                  <SelectItem value="180s">3 分钟（剧情）</SelectItem>
+                  <SelectItem value="300s">5 分钟（长集）</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={w.genreStyle} onValueChange={w.setGenreStyle}>
+                <SelectTrigger className="h-7 w-24 text-xs"><SelectValue placeholder="题材风格" /></SelectTrigger>
+                <SelectContent>
+                  {['都市', '古装', '悬疑', '科幻', '甜宠', '复仇', '励志', '校园'].map((g) => (
+                    <SelectItem key={g} value={g}>{g}</SelectItem>
                   ))}
-                </div>
-              ) : (
-                <EmptyState
-                  icon={<FileText className="size-10 text-amber-500" />}
-                  title="剧本列表"
-                  description="尚未生成剧本，请回到「生成配置」步骤，点击「一键生成剧本」开始"
-                  actionLabel="前往生成配置"
-                  onAction={() => setActiveTab('config')}
-                  disabled={isGenerating}
-                />
-              )}
+                </SelectContent>
+              </Select>
+              <Select value={w.targetPlatform} onValueChange={w.setTargetPlatform}>
+                <SelectTrigger className="h-7 w-28 text-xs"><SelectValue placeholder="目标平台" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="douyin">抖音</SelectItem>
+                  <SelectItem value="kuaishou">快手</SelectItem>
+                  <SelectItem value="wechat">微信视频号</SelectItem>
+                  <SelectItem value="long">长视频平台</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="outline" size="sm" className="h-7 gap-1 text-xs" onClick={w.loadScriptStatus}>
+                <RefreshCw className="size-3" />刷新状态
+              </Button>
             </div>
-          )}
-    </>
+
+            {w.episodes.length > 0 && w.episodes.every((ep) => ep.scriptStatus === 'completed') && (
+              <div className="flex items-center justify-between rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3">
+                <span className="flex items-center gap-2 text-sm font-medium">
+                  <CheckCircle2 className="size-4 text-emerald-500" /> 全部 {w.episodes.length} 集剧本已生成完毕，可以进入管线制作
+                </span>
+                <Button size="sm" className="gap-1" onClick={() => w.selectedDramaId && w.navigateToEpisode(w.selectedDramaId, w.episodes[0].id)}>
+                  进入第一集制作 <ChevronRight className="size-3.5" />
+                </Button>
+              </div>
+            )}
+
+            {w.episodes.length === 0 ? (
+              <EmptyState
+                icon={<Sparkles className="size-10 text-amber-500" />}
+                title="还没有剧本结构"
+                description={sourceText ? '点击右上角「AI 编剧」，把源文本拆解为分集剧本与场景。' : '导入源文本后即可进行 AI 编剧拆解。'}
+                actionLabel={sourceText ? '立即 AI 编剧' : '去导入源文本'}
+                onAction={() => (sourceText ? w.handleGenerateAll() : w.setActiveTab('source'))}
+                disabled={w.isGenerating}
+              />
+            ) : (
+              <Accordion type="multiple" defaultValue={w.episodes.slice(0, 1).map((ep) => `ep-${ep.id}`)} className="space-y-3">
+                {w.episodes.map((ep) => {
+                  const script = w.episodeScripts[ep.id]
+                  const scenes = script ? parseScenes(script) : []
+                  return (
+                    <AccordionItem key={ep.id} value={`ep-${ep.id}`} className="rounded-xl border px-4">
+                      <AccordionTrigger className="py-4 text-left hover:no-underline" onClick={() => { if (!script) w.handleViewEpisodeScript(ep.id) }}>
+                        <span className="flex flex-wrap items-center gap-2">
+                          <Badge className="border-none bg-amber-400/15 font-semibold text-amber-600 dark:text-amber-300">第 {ep.episodeNumber} 集</Badge>
+                          <span className="font-medium">{w.getEpisodeDisplayTitle(ep)}</span>
+                          <StatusDot status={ep.scriptStatus} />
+                          <span className="text-xs text-muted-foreground">{scenes.length ? `${scenes.length} 场` : ''}</span>
+                        </span>
+                      </AccordionTrigger>
+                      <AccordionContent className="space-y-3 pb-4">
+                        <div className="flex justify-end gap-2">
+                          <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" disabled={w.regeneratingEp === ep.id || w.isGenerating} onClick={() => w.handleRegenerateEpisode(ep.id)}>
+                            {w.regeneratingEp === ep.id ? <Loader2 className="size-3 animate-spin" /> : <RotateCcw className="size-3" />} 重新生成
+                          </Button>
+                          <Button size="sm" className="h-7 gap-1 text-xs" disabled={ep.scriptStatus !== 'completed'} onClick={() => w.selectedDramaId && w.navigateToEpisode(w.selectedDramaId, ep.id)}>
+                            <Clapperboard className="size-3" /> 进入制作
+                          </Button>
+                        </div>
+                        {!script ? (
+                          <div className="flex items-center justify-center py-6"><Loader2 className="size-4 animate-spin text-muted-foreground" /></div>
+                        ) : scenes.length === 0 ? (
+                          <pre className="max-h-80 overflow-y-auto whitespace-pre-wrap rounded-lg border bg-muted/30 p-3 font-sans text-xs leading-relaxed">{script}</pre>
+                        ) : (
+                          scenes.map((sc, i) => {
+                            const TimeIcon = /夜|晚|昏/.test(sc.time) ? Moon : Sun
+                            return (
+                              <div key={i} className="rounded-lg border bg-muted/20 p-3.5 transition-colors hover:border-amber-500/40">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <Badge variant="outline">场次 {sc.label || i + 1}</Badge>
+                                  <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 dark:text-emerald-300">
+                                    <MapPin className="size-3" /> {sc.name || '未标注地点'}
+                                  </Badge>
+                                  <Badge variant="outline" className="border-sky-500/40 text-sky-600 dark:text-sky-300">
+                                    <TimeIcon className="size-3" /> {sc.time || '—'}
+                                  </Badge>
+                                </div>
+                                <p className="mt-2 line-clamp-3 whitespace-pre-wrap rounded-md bg-background/60 p-2.5 text-xs leading-relaxed text-muted-foreground">{sc.raw}</p>
+                                <div className="mt-3 flex justify-end">
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="min-h-[36px] border-amber-500/50 text-amber-600 hover:bg-amber-500/10 dark:text-amber-300"
+                                    disabled={ep.scriptStatus !== 'completed'}
+                                    onClick={() => w.selectedDramaId && w.navigateToEpisode(w.selectedDramaId, ep.id)}
+                                  >
+                                    <Clapperboard className="size-4" /> 进入本集生成分镜
+                                  </Button>
+                                </div>
+                              </div>
+                            )
+                          })
+                        )}
+                      </AccordionContent>
+                    </AccordionItem>
+                  )
+                })}
+              </Accordion>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
